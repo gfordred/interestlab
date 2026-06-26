@@ -1,0 +1,337 @@
+<!-- Interest Lab -->
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#090d14;--panel:#10151f;--panel2:#0c111a;--line:#222b39;--line2:#2e3848;
+    --dim:#8b94a3;--mut:#aeb6c4;--ink:#f2f5fa;
+    --blue:#4aa3ff;--green:#36d57a;--gold:#f0b429;--red:#ff5247;--grey:#9aa4b2;--violet:#a98bff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',monospace;overflow:hidden}
+  .app{height:100vh;display:flex;flex-direction:column;padding:11px 18px;gap:10px}
+  .bar{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+  .brand{font-family:'Sora',sans-serif;font-weight:800;font-size:15px;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+  .brand .mk{width:12px;height:12px;border-radius:3px;background:linear-gradient(135deg,var(--gold),var(--red))}
+  .tabs{display:flex;gap:2px;background:#070b12;border:1px solid var(--line);border-radius:8px;padding:3px}
+  .tab{background:transparent;border:0;color:var(--dim);font-family:inherit;font-size:10px;letter-spacing:1px;padding:7px 14px;border-radius:6px;cursor:pointer;transition:all .15s}
+  .tab.on{background:linear-gradient(180deg,#1d2735,#161e2b);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+  .clk{color:var(--dim);font-size:10px} .clk b{color:var(--ink);font-weight:600}
+  .spacer{flex:1}
+  .ctl{display:flex;align-items:center;gap:5px}
+  .ctl label{color:var(--dim);font-size:8px;letter-spacing:1px}
+  .ctl input{background:#070b12;border:1px solid var(--line);color:var(--ink);font-family:inherit;font-size:12px;padding:5px 8px;border-radius:5px;width:78px;outline:none}
+  .ctl input:focus{border-color:var(--blue)}
+  .ctl .der{font-size:13px;font-weight:700}
+  .seg{display:flex;gap:3px}
+  .btn{background:#070b12;border:1px solid var(--line);color:var(--dim);font-family:inherit;font-size:10px;padding:6px 10px;border-radius:5px;cursor:pointer;transition:all .12s;letter-spacing:1px}
+  .btn:hover{border-color:var(--line2);color:var(--ink)}
+  .btn.on{background:#17202e;border-color:var(--blue);color:var(--ink)}
+  .warp.on{background:#17202e;border-color:var(--gold);color:var(--ink)}
+  select{background:#070b12;border:1px solid var(--line);color:var(--ink);font-family:inherit;font-size:11px;padding:5px 7px;border-radius:5px;outline:none}
+  .ctlrow{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .hide{display:none!important}
+
+  .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  @media(max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 11px;position:relative;overflow:hidden;transition:border-color .15s}
+  .tile::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+  .tile.lead{border-color:var(--c)}
+  .tile .h{display:flex;align-items:center;gap:6px}
+  .tile .dot{width:7px;height:7px;border-radius:2px;background:var(--c)}
+  .tile .nm{font-size:11px;font-weight:600}
+  .tile .rin{margin-left:auto;width:54px;background:#070b12;border:1px solid var(--line);color:var(--ink);font-family:inherit;font-size:11px;padding:2px 5px;border-radius:4px;text-align:right;outline:none}
+  .tile .rin:focus{border-color:var(--c)}
+  .tile .v{font-size:18px;font-weight:800;margin-top:5px;color:var(--ink)}
+  .tile .meta{display:flex;justify-content:space-between;margin-top:3px;color:var(--dim);font-size:8.5px;gap:6px}
+  .tile .meta b{color:var(--mut);font-weight:600} .tile .meta .rl{color:var(--violet)}
+
+  .view{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+  .main{flex:1;display:grid;grid-template-columns:1.55fr 1fr;gap:10px;min-height:0}
+  @media(max-width:900px){.main{grid-template-columns:1fr;grid-template-rows:1.2fr 1fr}}
+  .right{display:grid;grid-template-rows:1fr auto;gap:10px;min-height:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;min-height:0}
+  .card .ct{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+  .card .ct .rd{margin-left:auto;color:var(--mut);font-size:10px;letter-spacing:.3px;text-transform:none}.card .ct .rd b{color:var(--ink);font-weight:600}
+  .cwrap{flex:1;position:relative;min-height:0}
+  canvas{position:absolute;inset:0;width:100%;height:100%}
+
+  .learn .lt{font-family:'Sora',sans-serif;font-size:13px;font-weight:700;margin-bottom:5px}
+  .learn .lb{font-size:11px;line-height:1.55;color:var(--mut)}
+  .learn .lb b{color:var(--ink);font-weight:600}.learn .lb .pos{color:var(--green)}.learn .lb .neg{color:var(--red)}
+  .learn ul{margin:7px 0 0 0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:3px 14px}
+  .learn li{font-size:10px;color:var(--mut);display:flex;justify-content:space-between}.learn li span{color:var(--dim)}
+  .chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+  .chip{background:#070b12;border:1px solid var(--line);color:var(--dim);font-family:inherit;font-size:9px;padding:4px 9px;border-radius:4px;cursor:pointer;letter-spacing:.5px;transition:all .12s}
+  .chip:hover{border-color:var(--line2);color:var(--ink)}.chip.on{background:#1d2330;border-color:var(--gold);color:var(--ink)}
+
+  .headline{font-family:'Sora',sans-serif;font-weight:800;line-height:1.12;font-size:clamp(18px,2.4vw,28px)}
+  .headline .hl{color:var(--red)}.headline .gl{color:var(--gold)}.headline .grn{color:var(--green)}.headline em{font-style:normal;color:var(--mut);font-weight:600}
+  .feehead{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}.feehead .sub{font-size:11px;color:var(--dim);margin-bottom:3px}
+  .hero4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  @media(max-width:760px){.hero4{grid-template-columns:repeat(2,1fr)}}
+  .hcard{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 13px;position:relative;overflow:hidden}
+  .hcard::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ac);opacity:.85}
+  .hcard .k{color:var(--dim);font-size:9px;letter-spacing:1.5px;text-transform:uppercase}
+  .hcard .b{font-family:'Sora',sans-serif;font-size:28px;font-weight:800;margin-top:2px;line-height:1;color:var(--ac)}
+  .hcard .s{color:var(--dim);font-size:9px;margin-top:4px}
+
+  .scrub{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:10px;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .scrub .yr{font-family:'Sora',sans-serif;font-size:23px;font-weight:800;color:var(--gold);min-width:100px}
+  .scrub .sl{flex:1;min-width:200px;display:flex;flex-direction:column;gap:4px}
+  .scrub input[type=range]{width:100%;accent-color:var(--gold);height:5px;cursor:pointer}
+  .scrub .ticks{display:flex;justify-content:space-between;color:var(--dim);font-size:8px;letter-spacing:1px}
+  .scrub .replay{background:#17202e;border:1px solid var(--gold);color:var(--gold);font-family:inherit;font-size:10px;letter-spacing:1px;padding:8px 13px;border-radius:6px;cursor:pointer}
+  .scrub .replay:hover{background:#1d2839}
+
+  .splitbar{width:84px;flex:1;min-height:120px;background:#070b12;border:1px solid var(--line);border-radius:9px;display:flex;flex-direction:column;overflow:hidden}
+  .splitbar .lost{background:linear-gradient(180deg,rgba(255,82,71,.42),rgba(255,82,71,.16));border-bottom:2px solid var(--red);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#ffb3ad;font-family:'Sora',sans-serif;font-size:15px;font-weight:800}
+  .splitbar .kept{background:linear-gradient(180deg,rgba(54,213,122,.16),rgba(54,213,122,.3));flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#a9efc6;font-family:'Sora',sans-serif;font-size:15px;font-weight:800}
+  .splitbar small{font-family:'JetBrains Mono';font-size:8px;color:var(--dim);font-weight:400;letter-spacing:1px;margin-top:2px}
+  .split{display:flex;flex-direction:column;align-items:center;gap:8px;padding:2px 0}.split .cap{color:var(--dim);font-size:9px;letter-spacing:1px;text-align:center}
+
+  .rbars{display:flex;flex-direction:column;gap:9px;justify-content:center;flex:1}
+  .rb{display:flex;align-items:center;gap:8px}
+  .rb .rl{font-size:10px;color:var(--mut);width:58px}
+  .rb .tr{flex:1;height:16px;background:#070b12;border-radius:4px;overflow:hidden}
+  .rb .tr i{display:block;height:100%;border-radius:4px;transition:width .12s}
+  .rb .rv{font-size:11px;font-weight:700;width:72px;text-align:right;font-family:'Sora',sans-serif}
+</style>
+
+<div class="app">
+  <div class="bar">
+    <span class="brand"><span class="mk"></span>INTEREST&nbsp;LAB</span>
+    <div class="tabs">
+      <button class="tab" data-v="rates">RATE DIVERGENCE</button>
+      <button class="tab" data-v="fee">FEE DRAG</button>
+      <button class="tab on" data-v="real">REAL RETURNS</button>
+    </div>
+    <span class="clk hide" id="clkBox">VIRTUAL&nbsp;TIME · <b id="clk">0y 0m 0d</b></span>
+    <span class="spacer"></span>
+    <div class="ctlrow hide" id="ratesCtrls">
+      <div class="ctl"><label>R</label><input id="principal" type="text" value="10 000 000"></div>
+      <div class="ctl"><label>INFL %</label><input id="inflR" type="number" step="0.25" value="4.50" style="width:62px"></div>
+      <div class="ctl"><label>WARP</label><div class="seg" id="warps"></div></div>
+      <div class="ctl"><label>MODE</label><div class="seg" id="mode"><button class="btn on" data-m="cont">COMPOUND</button><button class="btn" data-m="simple">SIMPLE</button></div></div>
+      <div class="ctl"><label>SPREAD vs</label><select id="bench"></select></div>
+      <button class="btn" id="play" style="color:var(--green)">⏸</button>
+      <button class="btn" id="reset" style="color:var(--grey)">↻</button>
+    </div>
+    <div class="ctlrow hide" id="feeCtrls">
+      <div class="ctl"><label>GROSS %</label><input id="gross" type="number" step="0.25" value="7.00"></div>
+      <div class="ctl"><label>FEE %</label><input id="fee" type="number" step="0.25" value="2.00"></div>
+      <div class="ctl"><label>NET</label><span class="der" id="netLbl" style="color:var(--green)">5.00%</span></div>
+      <div class="ctl"><label>COMPOUND</label><div class="seg" id="fcomp"><button class="btn on" data-c="ann">ANNUAL</button><button class="btn" data-c="cont">CONT</button></div></div>
+    </div>
+    <div class="ctlrow" id="realCtrls">
+      <div class="ctl"><label>CAPITAL R</label><input id="k0" type="text" value="100 000" style="width:88px"></div>
+      <div class="ctl"><label>EQUITY %</label><input id="eq" type="number" step="0.25" value="12.00"></div>
+      <div class="ctl"><label>CASH %</label><input id="cash" type="number" step="0.25" value="7.50"></div>
+      <div class="ctl"><label>INFL %</label><input id="inflRe" type="number" step="0.25" value="4.50" style="width:62px"></div>
+    </div>
+  </div>
+
+  <!-- RATES -->
+  <div class="view hide" id="viewRates">
+    <div class="tiles" id="tiles"></div>
+    <div class="main">
+      <div class="card"><div class="ct">Cumulative interest · real time<span class="rd">top − bottom gap <b id="gap">R0</b></span></div><div class="cwrap"><canvas id="cum"></canvas></div></div>
+      <div class="right">
+        <div class="card"><div class="ct">Spread vs <span id="benchLbl" style="color:var(--mut);text-transform:none">Cash</span><span class="rd" id="spreadRd"></span></div><div class="cwrap"><canvas id="spr"></canvas></div></div>
+        <div class="card learn"><div class="ct">Learn</div><div class="chips" id="chips"></div><div class="lt" id="lt"></div><div class="lb" id="lb"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEE -->
+  <div class="view hide" id="viewFee">
+    <div class="feehead"><div class="headline" id="headline"></div><div class="sub" id="headSub"></div></div>
+    <div class="hero4">
+      <div class="hcard" style="--ac:var(--ink)"><div class="k">Gross @ <span id="gA">7%</span></div><div class="b" id="grossTermN">0.0</div><div class="s">terminal wealth · index</div></div>
+      <div class="hcard" style="--ac:var(--green)"><div class="k">Net @ <span id="gB">5%</span> · kept</div><div class="b" id="netTerm">0.0</div><div class="s">what you keep</div></div>
+      <div class="hcard" style="--ac:var(--red)"><div class="k">Lost to fees</div><div class="b" id="lostPct">0%</div><div class="s">of potential wealth</div></div>
+      <div class="hcard" style="--ac:var(--gold)"><div class="k">The fee</div><div class="b" id="feeBps">0</div><div class="s">drag, every year</div></div>
+    </div>
+    <div class="scrub"><span class="yr" id="hzLbl">50 yrs</span><div class="sl"><input id="hz" type="range" min="1" max="60" value="50"><div class="ticks"><span>1y</span><span>15y</span><span>30y</span><span>45y</span><span>60y</span></div></div><button class="replay" id="replay">▶ REPLAY SWEEP</button></div>
+    <div class="main">
+      <div class="card"><div class="ct">Growth of one unit · gross vs net of fees<span class="rd">normalised: gross = 100 at horizon</span></div><div class="cwrap"><canvas id="feeC"></canvas></div></div>
+      <div class="right">
+        <div class="card split"><div class="ct" style="align-self:flex-start">Terminal split</div><div class="splitbar"><div class="lost" id="sLost" style="height:61%"><span id="sLostT">61%</span><small>FEES TOOK</small></div><div class="kept"><span id="sKeptT">39%</span><small>YOU KEEP</small></div></div><div class="cap">share of fee-free outcome</div></div>
+        <div class="card learn"><div class="ct">Learn — tyranny of fees</div><div class="lt" id="flt"></div><div class="lb" id="flb"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REAL -->
+  <div class="view" id="viewReal">
+    <div class="feehead"><div class="headline" id="rHead"></div><div class="sub" id="rSub"></div></div>
+    <div class="hero4">
+      <div class="hcard" style="--ac:var(--green)"><div class="k">Equity real rate</div><div class="b" id="eqReal">0%</div><div class="s">after inflation</div></div>
+      <div class="hcard" style="--ac:var(--blue)"><div class="k">Cash real rate</div><div class="b" id="cashReal">0%</div><div class="s">after inflation</div></div>
+      <div class="hcard" style="--ac:var(--gold)"><div class="k">Inflation</div><div class="b" id="inflB">0%</div><div class="s">the silent drag</div></div>
+      <div class="hcard" style="--ac:var(--ink)"><div class="k">Real wealth edge</div><div class="b" id="edge">0×</div><div class="s">equity ÷ cash, real</div></div>
+    </div>
+    <div class="scrub"><span class="yr" id="rhzLbl">30 yrs</span><div class="sl"><input id="rhz" type="range" min="1" max="50" value="30"><div class="ticks"><span>1y</span><span>13y</span><span>25y</span><span>38y</span><span>50y</span></div></div><button class="replay" id="rreplay">▶ REPLAY SWEEP</button></div>
+    <div class="main">
+      <div class="card"><div class="ct">Real wealth · purchasing power in today's rands<span class="rd" id="rRd"></span></div><div class="cwrap"><canvas id="realC"></canvas></div></div>
+      <div class="right">
+        <div class="card"><div class="ct">Terminal real wealth</div>
+          <div class="rbars">
+            <div class="rb"><span class="rl" style="color:var(--green)">Equity</span><div class="tr"><i id="beq" style="background:var(--green)"></i></div><span class="rv" id="veq" style="color:var(--green)">R0</span></div>
+            <div class="rb"><span class="rl" style="color:var(--blue)">Cash</span><div class="tr"><i id="bcash" style="background:var(--blue)"></i></div><span class="rv" id="vcash" style="color:var(--blue)">R0</span></div>
+            <div class="rb"><span class="rl" style="color:var(--grey)">Mattress</span><div class="tr"><i id="bmat" style="background:var(--grey)"></i></div><span class="rv" id="vmat" style="color:var(--grey)">R0</span></div>
+          </div>
+          <div class="cap" style="color:var(--dim);font-size:9px;text-align:center;margin-top:6px">in today's purchasing power</div>
+        </div>
+        <div class="card learn"><div class="ct">Learn — nominal lies, real tells the truth</div><div class="lt" id="rlt"></div><div class="lb" id="rlb"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const parseNum=v=>parseFloat(String(v).replace(/[^0-9.]/g,''))||0;
+  const grp=n=>n.toLocaleString('en-ZA',{maximumFractionDigits:0});
+  const rc=v=>{const a=Math.abs(v),s=v<0?'-':'';if(a>=1e9)return s+'R'+(a/1e9).toFixed(2)+'bn';if(a>=1e6)return s+'R'+(a/1e6).toFixed(2)+'m';if(a>=1e3)return s+'R'+(a/1e3).toFixed(1)+'k';return s+'R'+a.toFixed(0);};
+  const rcF=v=>'R'+v.toLocaleString('en-ZA',{maximumFractionDigits:0});
+  const ease=r=>1-Math.pow(1-r,3);
+  const real=(nom,infl)=>(1+nom)/(1+infl)-1;
+
+  const C={blue:'#4aa3ff',green:'#36d57a',gold:'#f0b429',red:'#ff5247',grey:'#9aa4b2',ink:'#f2f5fa',violet:'#a98bff'};
+  const T=[{name:'ZARONIA',rate:0.0727,col:C.blue},{name:'SA repo',rate:0.0725,col:C.green},{name:'Money mkt',rate:0.0750,col:C.gold},{name:'Prime',rate:0.1075,col:C.red},{name:'Cash 32d',rate:0.0400,col:C.grey}];
+  T.forEach(t=>t.accrued=0);
+
+  const S={view:'real',principal:1e7,mode:'cont',dayBasis:365,warp:2629800,vYears:0,running:true,last:performance.now(),bench:4,infl:0.045,
+    gross:0.07,fee:0.02,fcomp:'ann',feeHz:50,
+    eq:0.12,cash:0.075,k0:1e5,realHz:30,
+    reveal:0,revealing:true};
+  const secYear=()=>S.dayBasis*86400;
+  const EAR=t=>S.mode==='cont'?Math.exp(t.rate)-1:t.rate;
+  const dbl=t=>S.mode==='cont'?Math.log(2)/t.rate:1/t.rate;
+
+  const cum=$('#cum'),cx=cum.getContext('2d'),spr=$('#spr'),sx=spr.getContext('2d'),feeC=$('#feeC'),fx=feeC.getContext('2d'),realC=$('#realC'),rx=realC.getContext('2d');
+  let DPR=1,CW,CH,SW,SH,FW,FH,RW,RH;
+  function fit(c){const r=c.parentElement.getBoundingClientRect();DPR=Math.min(devicePixelRatio||1,2);c.width=Math.max(1,r.width*DPR);c.height=Math.max(1,r.height*DPR);return [c.width,c.height];}
+  function resize(){[CW,CH]=fit(cum);[SW,SH]=fit(spr);[FW,FH]=fit(feeC);[RW,RH]=fit(realC);}
+  addEventListener('resize',resize);const F=k=>Math.round(k*DPR);
+  function clock(y){const td=y*365,yy=Math.floor(y);let rem=td-yy*365;const mo=Math.floor(rem/30.4),d=Math.floor(rem-mo*30.4);return `${yy}y ${mo}m ${d}d`;}
+  function xlab(y){const d=y*365;if(d<90)return d.toFixed(0)+'d';if(y<2)return(y*12).toFixed(0)+'mo';return y.toFixed(1)+'y';}
+  function startReveal(){S.reveal=0;S.revealing=true;}
+
+  // ===== RATES =====
+  const HMAX=900; let H={t:[0],s:T.map(()=>[0])}, sAcc=0;
+  const accAt=(r,t)=>S.mode==='cont'?S.principal*(Math.exp(r*t)-1):S.principal*r*t;
+  function push(){H.t.push(S.vYears);T.forEach((t,i)=>H.s[i].push(t.accrued));if(H.t.length>HMAX){H.t=H.t.filter((_,k)=>k%2===0);H.s=H.s.map(a=>a.filter((_,k)=>k%2===0));}}
+  function recompute(){H.s=T.map(t=>H.t.map(tm=>accAt(t.rate,tm)));}
+  function leader(){return T.reduce((a,b)=>b.accrued>a.accrued?b:a);}
+  function laggard(){return T.reduce((a,b)=>b.accrued<a.accrued?b:a);}
+  function axes(ctx,Wc,Hc,yMax,yMin,padL,padR,padT,padB,xMax,money){
+    ctx.strokeStyle='rgba(255,255,255,.06)';ctx.fillStyle='#8b94a3';ctx.lineWidth=1;ctx.font=F(9)+'px JetBrains Mono';ctx.textAlign='right';ctx.textBaseline='middle';
+    for(let g=0;g<=4;g++){const v=yMin+(yMax-yMin)*g/4;const y=Hc-padB-((v-yMin)/(yMax-yMin))*(Hc-padT-padB);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(Wc-padR,y);ctx.stroke();ctx.fillText(money?rc(v):v.toFixed(0),padL-F(6),y);}
+    ctx.textAlign='center';ctx.textBaseline='top';for(let g=0;g<=4;g++){const t=xMax*g/4;ctx.fillText((money===2?t.toFixed(0)+'y':xlab(t)),padL+(t/xMax)*(Wc-padL-padR),Hc-padB+F(5));}}
+  function drawCum(){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,CW,CH);const padL=F(54),padR=F(74),padT=F(12),padB=F(22);let yMax=1;T.forEach(t=>{if(t.accrued>yMax)yMax=t.accrued;});yMax*=1.12;const xMax=Math.max(S.vYears,1e-6),PX=t=>padL+(t/xMax)*(CW-padL-padR),PY=v=>CH-padB-(v/yMax)*(CH-padT-padB);axes(cx,CW,CH,yMax,0,padL,padR,padT,padB,xMax,1);
+    const ld=leader(),tips=[],la=H.s[T.indexOf(ld)];if(la.length>1){cx.beginPath();cx.moveTo(PX(H.t[0]),PY(0));for(let k=0;k<H.t.length;k++)cx.lineTo(PX(H.t[k]),PY(la[k]));cx.lineTo(PX(H.t[H.t.length-1]),PY(0));cx.closePath();cx.fillStyle=ld.col+'16';cx.fill();}
+    T.forEach((t,i)=>{const arr=H.s[i];if(arr.length<2)return;cx.beginPath();for(let k=0;k<H.t.length;k++){const X=PX(H.t[k]),Y=PY(arr[k]);k?cx.lineTo(X,Y):cx.moveTo(X,Y);}cx.lineWidth=t===ld?F(2.7):F(1.7);cx.strokeStyle=t.col;cx.stroke();const X=PX(H.t[H.t.length-1]),Y=PY(t.accrued);cx.beginPath();cx.fillStyle=t.col;cx.arc(X,Y,F(3),0,7);cx.fill();tips.push({y:Y,col:t.col,txt:t.name.slice(0,4)+' '+rc(t.accrued)});});
+    tips.sort((a,b)=>a.y-b.y);const mg=F(13);for(let k=1;k<tips.length;k++)if(tips[k].y-tips[k-1].y<mg)tips[k].y=tips[k-1].y+mg;cx.textAlign='left';cx.textBaseline='middle';cx.font='600 '+F(10)+'px JetBrains Mono';tips.forEach(t=>{cx.fillStyle=t.col;cx.fillText(t.txt,CW-padR+F(6),Math.min(Math.max(t.y,padT),CH-padB));});}
+  function drawSpread(){sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,SW,SH);const padL=F(54),padR=F(64),padT=F(12),padB=F(22),b=S.bench;let yMax=1,yMin=0;T.forEach((t,i)=>{if(i===b)return;const v=t.accrued-T[b].accrued;if(v>yMax)yMax=v;if(v<yMin)yMin=v;});yMax*=1.12;yMin=yMin<0?yMin*1.12:0;const xMax=Math.max(S.vYears,1e-6),PX=t=>padL+(t/xMax)*(SW-padL-padR),PY=v=>SH-padB-((v-yMin)/(yMax-yMin))*(SH-padT-padB);axes(sx,SW,SH,yMax,yMin,padL,padR,padT,padB,xMax,1);const zy=PY(0);sx.setLineDash([4,4]);sx.strokeStyle=T[b].col;sx.globalAlpha=.55;sx.beginPath();sx.moveTo(padL,zy);sx.lineTo(SW-padR,zy);sx.stroke();sx.setLineDash([]);sx.globalAlpha=1;
+    const tips=[];T.forEach((t,i)=>{if(i===b)return;const arr=H.s[i],ba=H.s[b];if(arr.length<2)return;sx.beginPath();for(let k=0;k<H.t.length;k++){const X=PX(H.t[k]),Y=PY(arr[k]-ba[k]);k?sx.lineTo(X,Y):sx.moveTo(X,Y);}sx.lineWidth=F(1.8);sx.strokeStyle=t.col;sx.stroke();const v=t.accrued-T[b].accrued,Y=PY(v);sx.beginPath();sx.fillStyle=t.col;sx.arc(PX(S.vYears),Y,F(2.6),0,7);sx.fill();tips.push({y:Y,col:t.col,txt:rc(v)});});tips.sort((a,b)=>a.y-b.y);const mg=F(12);for(let k=1;k<tips.length;k++)if(tips[k].y-tips[k-1].y<mg)tips[k].y=tips[k-1].y+mg;sx.textAlign='left';sx.textBaseline='middle';sx.font='600 '+F(9)+'px JetBrains Mono';tips.forEach(t=>{sx.fillStyle=t.col;sx.fillText(t.txt,SW-padR+F(5),Math.min(Math.max(t.y,padT),SH-padB));});}
+  const tilesEl=$('#tiles');
+  T.forEach((t,i)=>{const d=document.createElement('div');d.className='tile';d.dataset.i=i;d.style.setProperty('--c',t.col);
+    d.innerHTML=`<div class="h"><span class="dot"></span><span class="nm">${t.name}</span><input class="rin" type="number" step="0.05" value="${(t.rate*100).toFixed(2)}"></div><div class="v">R0</div><div class="meta"><span class="rl">real <b class="real">0%</b></span><span>EAR <b class="ear">0%</b></span><span>2× <b class="dbl">0y</b></span></div>`;
+    const inp=d.querySelector('.rin');inp.addEventListener('click',e=>e.stopPropagation());inp.addEventListener('input',e=>{t.rate=(parseNum(e.target.value)||0)/100;recompute();});tilesEl.appendChild(d);});
+  function refreshTiles(){const ld=leader();[...tilesEl.children].forEach(d=>{const t=T[+d.dataset.i];d.querySelector('.v').textContent=rc(t.accrued);d.querySelector('.real').textContent=(real(t.rate,S.infl)*100).toFixed(2)+'%';d.querySelector('.ear').textContent=(EAR(t)*100).toFixed(2)+'%';d.querySelector('.dbl').textContent=dbl(t).toFixed(1)+'y';d.classList.toggle('lead',t===ld);});}
+  const benchSel=$('#bench');T.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t.name;benchSel.appendChild(o);});benchSel.value=S.bench;benchSel.addEventListener('change',e=>{S.bench=+e.target.value;$('#benchLbl').textContent=T[S.bench].name;});
+  const LESSONS=[
+    {id:'Divergence',fn:()=>{const l=leader(),g=laggard(),gap=l.accrued-g.accrued;return {t:'Why higher rates run away',b:S.mode==='cont'?`Under <b>compounding</b>, interest earns interest. <b>${l.name}</b> and <b>${g.name}</b> start close, but the gap is now <b class="pos">${rcF(gap)}</b> and widening faster each second.`:`Simple interest keeps the lines straight; the gap grows at a constant rate — now <b class="pos">${rcF(gap)}</b>. Switch to COMPOUND to curve it.`};}},
+    {id:'Rule of 72',fn:()=>({t:'Rule of 72 — doubling time',b:`Divide 72 by the rate-% for rough doubling time. Exact per rate:`,list:T.map(t=>[t.name,dbl(t).toFixed(1)+'y'])})},
+    {id:'Real rate',fn:()=>{const c=T[4];return {t:'Nominal vs real (after inflation)',b:`Inflation is <b>${(S.infl*100).toFixed(2)}%</b>. A nominal ${(c.rate*100).toFixed(2)}% on ${c.name} is only <b class="${real(c.rate,S.infl)<0?'neg':'pos'}">${(real(c.rate,S.infl)*100).toFixed(2)}%</b> real — that's the rate your <i>purchasing power</i> actually grows. Edit INFL to see every real rate shift. The REAL RETURNS tab builds this out fully.`};}},
+    {id:'Spread is the trade',fn:()=>{const l=leader(),bch=T[S.bench],bps=(l.rate-bch.rate)*1e4,v=l.accrued-bch.accrued;return {t:'The spread IS the story',b:`${l.name} sits <b>${bps.toFixed(0)} bps</b> over ${bch.name} — yet on ${rcF(S.principal)} that compounded into <b class="pos">${rcF(v)}</b>.`};}},
+  ];
+  let lessonIdx=0;const chipsEl=$('#chips');LESSONS.forEach((L,i)=>{const c=document.createElement('button');c.className='chip'+(i===0?' on':'');c.textContent=L.id;c.onclick=()=>{lessonIdx=i;chipsEl.querySelectorAll('.chip').forEach(z=>z.classList.remove('on'));c.classList.add('on');renderLesson();};chipsEl.appendChild(c);});
+  function renderLesson(){const L=LESSONS[lessonIdx].fn();$('#lt').textContent=L.t;let html=L.b;if(L.list)html+='<ul>'+L.list.map(([k,v])=>`<li><span>${k}</span><b>${v}</b></li>`).join('')+'</ul>';$('#lb').innerHTML=html;}
+
+  // ===== FEE =====
+  const gf=(r,t)=>S.fcomp==='ann'?Math.pow(1+Math.max(r,-0.99),t):Math.exp(r*t);
+  function consumedAt(h){const g=S.gross,n=S.gross-S.fee;return 100-100*gf(n,h)/gf(g,h);}
+  function drawFee(){fx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,FW,FH);const hz=S.feeHz,g=S.gross,net=S.gross-S.fee,scale=100/gf(g,hz),animHz=hz*ease(S.reveal);const padL=F(42),padR=F(70),padT=F(16),padB=F(24),yMax=110;const PX=t=>padL+(t/Math.max(hz,1e-6))*(FW-padL-padR),PY=v=>FH-padB-(v/yMax)*(FH-padT-padB);
+    fx.strokeStyle='rgba(255,255,255,.06)';fx.fillStyle='#8b94a3';fx.lineWidth=1;fx.font=F(9)+'px JetBrains Mono';fx.textAlign='right';fx.textBaseline='middle';[0,25,50,75,100].forEach(v=>{const y=PY(v);fx.beginPath();fx.moveTo(padL,y);fx.lineTo(FW-padR,y);fx.stroke();fx.fillText(v,padL-F(6),y);});fx.textAlign='center';fx.textBaseline='top';for(let q=0;q<=4;q++){const t=hz*q/4;fx.fillText(t.toFixed(0)+'y',PX(t),FH-padB+F(5));}
+    const N=140,gp=[],np=[];for(let k=0;k<=N;k++){const t=animHz*k/N;gp.push([PX(t),PY(gf(g,t)*scale)]);np.push([PX(t),PY(gf(net,t)*scale)]);}
+    const wg=fx.createLinearGradient(0,padT,0,FH-padB);wg.addColorStop(0,'rgba(255,82,71,.34)');wg.addColorStop(1,'rgba(255,82,71,.10)');fx.beginPath();gp.forEach((p,k)=>k?fx.lineTo(p[0],p[1]):fx.moveTo(p[0],p[1]));for(let k=np.length-1;k>=0;k--)fx.lineTo(np[k][0],np[k][1]);fx.closePath();fx.fillStyle=wg;fx.fill();
+    fx.beginPath();fx.moveTo(np[0][0],PY(0));np.forEach(p=>fx.lineTo(p[0],p[1]));fx.lineTo(np[np.length-1][0],PY(0));fx.closePath();fx.fillStyle='rgba(54,213,122,.10)';fx.fill();
+    fx.beginPath();np.forEach((p,k)=>k?fx.lineTo(p[0],p[1]):fx.moveTo(p[0],p[1]));fx.lineWidth=F(2.4);fx.strokeStyle=C.green;fx.stroke();
+    fx.beginPath();gp.forEach((p,k)=>k?fx.lineTo(p[0],p[1]):fx.moveTo(p[0],p[1]));fx.lineWidth=F(2.8);fx.strokeStyle=C.ink;fx.stroke();
+    if(animHz>hz*0.25){const mt=animHz*0.62,my=(PY(gf(g,mt)*scale)+PY(gf(net,mt)*scale))/2;fx.fillStyle='#ff8a82';fx.font='800 '+F(11)+'px Sora, sans-serif';fx.textAlign='center';fx.textBaseline='middle';fx.fillText('LOST TO FEES',PX(mt),my);}
+    if(S.revealing&&S.reveal<0.999){const fxp=PX(animHz);fx.strokeStyle='rgba(240,180,41,.5)';fx.lineWidth=F(1.5);fx.setLineDash([3,4]);fx.beginPath();fx.moveTo(fxp,padT);fx.lineTo(fxp,FH-padB);fx.stroke();fx.setLineDash([]);fx.fillStyle=C.ink;fx.beginPath();fx.arc(fxp,PY(gf(g,animHz)*scale),F(3.4),0,7);fx.fill();}
+    else{const gx=PX(hz),gy=PY(100),ny=PY(100*gf(net,hz)/gf(g,hz));fx.setLineDash([4,4]);fx.strokeStyle='rgba(255,255,255,.18)';fx.beginPath();fx.moveTo(gx,padT);fx.lineTo(gx,FH-padB);fx.stroke();fx.setLineDash([]);fx.fillStyle=C.ink;fx.beginPath();fx.arc(gx,gy,F(3.6),0,7);fx.fill();fx.fillStyle=C.green;fx.beginPath();fx.arc(gx,ny,F(3.6),0,7);fx.fill();fx.textAlign='left';fx.textBaseline='middle';fx.font='800 '+F(12)+'px Sora, sans-serif';fx.fillStyle=C.ink;fx.fillText('100',gx+F(8),gy);fx.fillStyle=C.green;fx.fillText((100*gf(net,hz)/gf(g,hz)).toFixed(1),gx+F(8),ny);fx.fillStyle=C.red;fx.fillText('−'+consumedAt(hz).toFixed(1),gx+F(8),(gy+ny)/2);}}
+  function renderFeeHero(){const hz=S.feeHz,g=S.gross,net=S.gross-S.fee,scale=100/gf(g,hz),animHz=hz*ease(S.reveal);const gT=gf(g,animHz)*scale,nT=gf(net,animHz)*scale,lost=animHz>0?100-100*gf(net,animHz)/gf(g,animHz):0;$('#grossTermN').textContent=gT.toFixed(1);$('#netTerm').textContent=nT.toFixed(1);$('#lostPct').textContent=lost.toFixed(1)+'%';$('#feeBps').innerHTML=(S.fee*1e4).toFixed(0)+'<span style="font-size:14px;color:var(--dim)"> bps</span>';$('#gA').textContent=(S.gross*100).toFixed(2)+'%';$('#gB').textContent=(net*100).toFixed(2)+'%';const lh=Math.max(0,Math.min(100,lost));$('#sLost').style.height=lh+'%';$('#sLostT').textContent=lh.toFixed(0)+'%';$('#sKeptT').textContent=(100-lh).toFixed(0)+'%';$('#hzLbl').textContent=hz+' yrs';
+    $('#headline').innerHTML=`Over <span class="gl">${hz} years</span>, a <span class="gl">${(S.fee*100).toFixed(2)}%</span> fee quietly takes <span class="hl">${lost.toFixed(0)}%</span> of your wealth.`;$('#headSub').innerHTML=`On a ${(S.gross*100).toFixed(2)}% asset — <em>drag the slider to watch the damage grow</em>.`;
+    $('#flt').textContent='A fee taxes the whole base, not the return';$('#flb').innerHTML=`Your ${(S.fee*100).toFixed(2)}% fee is only ~<b>${(S.fee/S.gross*100).toFixed(0)}%</b> of a ${(S.gross*100).toFixed(2)}% return — but it skims a <i>growing</i> balance every year:<ul><li><span>10 yrs</span><b class="neg">${consumedAt(10).toFixed(0)}% gone</b></li><li><span>20 yrs</span><b class="neg">${consumedAt(20).toFixed(0)}% gone</b></li><li><span>30 yrs</span><b class="neg">${consumedAt(30).toFixed(0)}% gone</b></li><li><span>50 yrs</span><b class="neg">${consumedAt(50).toFixed(0)}% gone</b></li></ul><div style="margin-top:6px">Gross compounds to <b>${gf(S.gross,hz).toFixed(1)}×</b>, net only <b>${gf(net,hz).toFixed(1)}×</b>.</div>`;}
+
+  // ===== REAL =====
+  const grow=(r,t)=>Math.pow(1+Math.max(r,-0.99),t); // annual real growth
+  function realWealth(nom,t){return S.k0*grow(real(nom,S.infl),t);} // purchasing power
+  function mattress(t){return S.k0*grow(real(0,S.infl),t);}        // 0% nominal, eroding
+  function drawReal(){rx.setTransform(1,0,0,1,0,0);rx.clearRect(0,0,RW,RH);const hz=S.realHz,animHz=hz*ease(S.reveal);const padL=F(58),padR=F(70),padT=F(16),padB=F(24);
+    const eqT=realWealth(S.eq,hz),yMax=Math.max(eqT,S.k0)*1.08,yMin=0;
+    const PX=t=>padL+(t/Math.max(hz,1e-6))*(RW-padL-padR),PY=v=>RH-padB-((v-yMin)/(yMax-yMin))*(RH-padT-padB);
+    axes(rx,RW,RH,yMax,yMin,padL,padR,padT,padB,hz,2);
+    // start (today) reference line
+    const sy=PY(S.k0);rx.setLineDash([5,4]);rx.strokeStyle='rgba(255,255,255,.22)';rx.beginPath();rx.moveTo(padL,sy);rx.lineTo(RW-padR,sy);rx.stroke();rx.setLineDash([]);rx.fillStyle='#8b94a3';rx.font=F(9)+'px JetBrains Mono';rx.textAlign='left';rx.textBaseline='bottom';rx.fillText('start · '+rc(S.k0),padL+F(4),sy-F(3));
+    const N=130;const series=[[S.eq,C.green,2.8],[S.cash,C.blue,2.3],[null,C.grey,1.8]];
+    // fill between equity and cash (the real premium)
+    const eqp=[],csp=[];for(let k=0;k<=N;k++){const t=animHz*k/N;eqp.push([PX(t),PY(realWealth(S.eq,t))]);csp.push([PX(t),PY(realWealth(S.cash,t))]);}
+    rx.beginPath();eqp.forEach((p,k)=>k?rx.lineTo(p[0],p[1]):rx.moveTo(p[0],p[1]));for(let k=csp.length-1;k>=0;k--)rx.lineTo(csp[k][0],csp[k][1]);rx.closePath();rx.fillStyle='rgba(54,213,122,.10)';rx.fill();
+    const tips=[];
+    series.forEach(([nom,col,lw])=>{rx.beginPath();for(let k=0;k<=N;k++){const t=animHz*k/N;const v=nom===null?mattress(t):realWealth(nom,t);const X=PX(t),Y=PY(v);k?rx.lineTo(X,Y):rx.moveTo(X,Y);}rx.lineWidth=F(lw);rx.strokeStyle=col;if(nom===null){rx.setLineDash([5,4]);}rx.stroke();rx.setLineDash([]);
+      const vEnd=nom===null?mattress(animHz):realWealth(nom,animHz);const Y=PY(vEnd);rx.fillStyle=col;rx.beginPath();rx.arc(PX(animHz),Y,F(3),0,7);rx.fill();tips.push({y:Y,col,txt:(nom===null?'Mattress ':nom===S.eq?'Equity ':'Cash ')+rc(vEnd)});});
+    tips.sort((a,b)=>a.y-b.y);const mg=F(13);for(let k=1;k<tips.length;k++)if(tips[k].y-tips[k-1].y<mg)tips[k].y=tips[k-1].y+mg;rx.textAlign='left';rx.textBaseline='middle';rx.font='600 '+F(10)+'px JetBrains Mono';tips.forEach(t=>{rx.fillStyle=t.col;rx.fillText(t.txt,RW-padR+F(6),Math.min(Math.max(t.y,padT),RH-padB));});}
+  function renderRealHero(){const hz=S.realHz,animHz=hz*ease(S.reveal);const rE=real(S.eq,S.infl),rC=real(S.cash,S.infl);
+    const eqW=realWealth(S.eq,animHz),csW=realWealth(S.cash,animHz),mW=mattress(animHz);
+    $('#eqReal').textContent=(rE*100).toFixed(2)+'%';$('#cashReal').textContent=(rC*100).toFixed(2)+'%';$('#cashReal').style.color=rC<0?C.red:C.blue;
+    $('#inflB').textContent=(S.infl*100).toFixed(2)+'%';
+    const edge=realWealth(S.cash,hz)>0?realWealth(S.eq,hz)/realWealth(S.cash,hz):0;$('#edge').textContent=edge.toFixed(1)+'×';
+    $('#rhzLbl').textContent=hz+' yrs';$('#rRd').innerHTML='inflation '+`<b>${(S.infl*100).toFixed(2)}%</b>`;
+    const eqF=realWealth(S.eq,hz),csF=realWealth(S.cash,hz),mF=mattress(hz),mx=Math.max(eqF,csF,mF,1);
+    $('#beq').style.width=(eqF/mx*100)+'%';$('#bcash').style.width=(csF/mx*100)+'%';$('#bmat').style.width=(mF/mx*100)+'%';
+    $('#veq').textContent=rc(eqW);$('#vcash').textContent=rc(csW);$('#vmat').textContent=rc(mW);
+    $('#rHead').innerHTML=`After inflation, <span class="gl">${rc(S.k0)}</span> in equities becomes <span class="grn">${rc(eqF)}</span> in today's money — cash only <span style="color:var(--blue)">${rc(csF)}</span>.`;
+    $('#rSub').innerHTML=`Over ${hz} years at ${(S.infl*100).toFixed(2)}% inflation. <em>Real return is what your purchasing power actually earns.</em>`;
+    $('#rlt').textContent=rC<0?'Cash is losing you money in real terms':'Equity\u2019s real premium compounds';
+    $('#rlb').innerHTML=`Nominal equity <b>${(S.eq*100).toFixed(2)}%</b> → real <b class="pos">${(rE*100).toFixed(2)}%</b>. Nominal cash <b>${(S.cash*100).toFixed(2)}%</b> → real <b class="${rC<0?'neg':'pos'}">${(rC*100).toFixed(2)}%</b>. ${rC<0?`Cash's balance still <i>grows</i> in rands, but buys <b class="neg">less</b> each year.`:`Cash grows your purchasing power slowly; equity's extra ${((rE-rC)*100).toFixed(2)}% real premium compounds into a far larger real pile.`}
+      <ul><li><span>Equity real</span><b class="pos">${(rE*100).toFixed(2)}%</b></li><li><span>Cash real</span><b class="${rC<0?'neg':'pos'}">${(rC*100).toFixed(2)}%</b></li><li><span>Equity ${hz}y</span><b>${grow(rE,hz).toFixed(1)}×</b></li><li><span>Cash ${hz}y</span><b>${grow(rC,hz).toFixed(2)}×</b></li></ul>
+      <div style="margin-top:6px">The grey dashed line is cash <i>under the mattress</i> — 0% nominal — showing pure inflation erosion: ${rc(S.k0)} → <b class="neg">${rc(mF)}</b> real.</div>`;}
+
+  // ===== view + loop =====
+  function setView(v){S.view=v;['rates','fee','real'].forEach(x=>{$('#view'+x[0].toUpperCase()+x.slice(1)).classList.toggle('hide',x!==v);$('#'+x+'Ctrls').classList.toggle('hide',x!==v);});$('#clkBox').classList.toggle('hide',v!=='rates');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));requestAnimationFrame(()=>{resize();if(v==='fee'||v==='real')startReveal();});}
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>setView(t.dataset.v));
+  function loop(now){const dt=Math.min(now-S.last,80);S.last=now;
+    if(S.view==='rates'){if(S.running){S.vYears+=((dt/1000)*S.warp)/secYear();T.forEach(t=>t.accrued=accAt(t.rate,S.vYears));sAcc+=dt;if(sAcc>=28){push();sAcc=0;}}drawCum();drawSpread();refreshTiles();$('#clk').textContent=clock(S.vYears);$('#gap').textContent=rc(leader().accrued-laggard().accrued);$('#spreadRd').innerHTML='leader '+`<b>${rc(leader().accrued-T[S.bench].accrued)}</b>`;if(now%900<20)renderLesson();}
+    else{if(S.revealing){S.reveal+=dt/2300;if(S.reveal>=1){S.reveal=1;S.revealing=false;}}if(S.view==='fee'){drawFee();renderFeeHero();}else{drawReal();renderRealHero();}}
+    requestAnimationFrame(loop);}
+
+  // controls
+  $('#principal').addEventListener('change',e=>{const v=parseNum(e.target.value);S.principal=v;e.target.value=grp(v);recompute();});
+  $('#inflR').addEventListener('input',e=>{S.infl=(parseNum(e.target.value)||0)/100;$('#inflRe').value=(S.infl*100).toFixed(2);renderLesson();});
+  const WARPS=[['1d/s',86400],['1wk/s',604800],['1mo/s',2629800],['1y/s',31557600]],ww=$('#warps');WARPS.forEach(([l,v])=>{const b=document.createElement('button');b.className='btn warp'+(v===S.warp?' on':'');b.textContent=l;b.onclick=()=>{ww.querySelectorAll('.warp').forEach(z=>z.classList.remove('on'));b.classList.add('on');S.warp=v;};ww.appendChild(b);});
+  $('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#mode').querySelectorAll('button').forEach(z=>z.classList.remove('on'));b.classList.add('on');S.mode=b.dataset.m;recompute();renderLesson();});
+  $('#play').addEventListener('click',e=>{S.running=!S.running;e.target.textContent=S.running?'⏸':'▶';S.last=performance.now();});
+  $('#reset').addEventListener('click',()=>{S.vYears=0;T.forEach(t=>t.accrued=0);H={t:[0],s:T.map(()=>[0])};});
+  function updateNet(){$('#netLbl').textContent=((S.gross-S.fee)*100).toFixed(2)+'%';}
+  $('#gross').addEventListener('input',e=>{S.gross=(parseNum(e.target.value)||0)/100;updateNet();startReveal();});
+  $('#fee').addEventListener('input',e=>{S.fee=(parseNum(e.target.value)||0)/100;updateNet();startReveal();});
+  $('#fcomp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#fcomp').querySelectorAll('button').forEach(z=>z.classList.remove('on'));b.classList.add('on');S.fcomp=b.dataset.c;startReveal();});
+  $('#hz').addEventListener('input',e=>{S.feeHz=+e.target.value;S.reveal=1;S.revealing=false;});
+  $('#replay').addEventListener('click',startReveal);
+  $('#k0').addEventListener('change',e=>{const v=parseNum(e.target.value);S.k0=v;e.target.value=grp(v);startReveal();});
+  $('#eq').addEventListener('input',e=>{S.eq=(parseNum(e.target.value)||0)/100;startReveal();});
+  $('#cash').addEventListener('input',e=>{S.cash=(parseNum(e.target.value)||0)/100;startReveal();});
+  $('#inflRe').addEventListener('input',e=>{S.infl=(parseNum(e.target.value)||0)/100;$('#inflR').value=(S.infl*100).toFixed(2);startReveal();});
+  $('#rhz').addEventListener('input',e=>{S.realHz=+e.target.value;S.reveal=1;S.revealing=false;});
+  $('#rreplay').addEventListener('click',startReveal);
+
+  renderLesson();updateNet();resize();setView('real');
+  requestAnimationFrame(t=>{S.last=t;loop(t);});
+})();
+</script>
